@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.24.1] - 2026-12-11
+
+### fix
+- Trust Homebrew tap during automated release and update GitHub Actions workflow
+
 ## [1.24.0] - 2026-12-11
 
 ### update
