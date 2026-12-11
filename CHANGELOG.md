@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.24.0] - 2026-12-11
+
+### update
+- Refactor activity stack (`-c`, `-a`, `-p`) and fragment hierarchy (`-f`) inspection with structured Kotlin parsers
+- Show Fragment hierarchies for all alive Activities in the foreground app (supporting AndroidX & framework nested FragmentManager trees)
+
 ## [1.23.0] - 2025-08-10
 
 ### update
