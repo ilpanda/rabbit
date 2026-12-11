@@ -18,9 +18,7 @@ rabbit 命令支持将录制的 mp4 文件保存到本地，但使用该功能�
 
 ### 查看 Activity 、Fragment 名称原理
 
-对 `adb shell dumpsys activity` 和 `grep` 命令做了简单封装，使得能够快速在命令行打印 Activity、Fragment 信息。
-
-对部分 App， 使用 `rabbit adb -f` 命令获取的 Fragment 命令不准确。
+解析 `adb shell dumpsys activity activities` 的显示屏、任务和 Activity 记录。`-f` 从中识别前台应用，再解析 `adb shell dumpsys activity <包名>`，按任务显示该应用所有存活 Activity 的 Fragment 层级。
 
 ---
 
@@ -44,7 +42,7 @@ Usage: rabbit adb [OPTIONS]
 Print Options:
   -c, --current            print current activity name
   -a, --all                print all activities name
-  -f, --fragment           print specific package fragments
+  -f, --fragment           print Fragment hierarchies for all alive Activities of the foreground app
   -p, --print packageName  print specific package activities
 
 App Options:
@@ -79,16 +77,16 @@ $ rabbit adb -c
 查看当前手机所有栈中 Activity 名称：
 
 ```shell
-$ rabbit adb -all
+$ rabbit adb --all
 ```
 
-查看当前手机栈中 Fragment：
+查看前台应用所有存活 Activity 的 Fragment 层级：
 
 ```shell
 $ rabbit adb -f
 ```
 
-查看当前手机栈中指定包名的 Activity，相当于 `rabbit adb -c | grep [packageName]`：
+查看当前手机栈中包名完全匹配的 Activity：
 
 ```shell
 $ rabbit adb -p [packageName]

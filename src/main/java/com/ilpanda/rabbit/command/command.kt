@@ -8,11 +8,11 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
 
-interface LogCommandStrategy {
+internal interface LogCommandStrategy {
 
-    fun canHandle(packageName: String, commandConfig: LogCommandConfig): Boolean
+    fun canHandle(commandConfig: LogCommandConfig): Boolean
 
-    fun run(packageName: String, commandConfig: LogCommandConfig)
+    fun run(inspection: ActivityInspection, commandConfig: LogCommandConfig): String
 
 }
 
@@ -27,47 +27,37 @@ interface AppCommandStrategy {
 
 }
 
-class LogCurrentActivityCommandStrategy : LogCommandStrategy {
+internal class LogCurrentActivityCommandStrategy : LogCommandStrategy {
 
-    override fun canHandle(packageName: String, commandConfig: LogCommandConfig): Boolean =
+    override fun canHandle(commandConfig: LogCommandConfig): Boolean =
         commandConfig.logCurrentActivity
 
-    override fun run(packageName: String, commandConfig: LogCommandConfig) {
-        val res = getCurrentPackageAndActivityName()
-        log(res)
-    }
+    override fun run(inspection: ActivityInspection, commandConfig: LogCommandConfig): String = inspection.current()
 }
 
-class LogAllActivityCommandStrategy : LogCommandStrategy {
+internal class LogAllActivityCommandStrategy : LogCommandStrategy {
 
-    override fun canHandle(packageName: String, commandConfig: LogCommandConfig): Boolean = commandConfig.logAllActivity
+    override fun canHandle(commandConfig: LogCommandConfig): Boolean = commandConfig.logAllActivity
 
 
-    override fun run(packageName: String, commandConfig: LogCommandConfig) {
-        log(getActivityListStringFromTopToBottom())
-    }
+    override fun run(inspection: ActivityInspection, commandConfig: LogCommandConfig): String = inspection.activities()
 }
 
-class LogAllFragmentCommandStrategy : LogCommandStrategy {
+internal class LogAllFragmentCommandStrategy : LogCommandStrategy {
 
-    override fun canHandle(packageName: String, commandConfig: LogCommandConfig): Boolean = commandConfig.logAllFragment
+    override fun canHandle(commandConfig: LogCommandConfig): Boolean = commandConfig.logAllFragment
 
 
-    override fun run(packageName: String, commandConfig: LogCommandConfig) {
-        log(("""adb shell dumpsys activity $packageName |grep  -E '^\s*#\d'| grep -v -E  'ReportFragment|plan'""").exec())
-    }
+    override fun run(inspection: ActivityInspection, commandConfig: LogCommandConfig): String = inspection.fragments()
 
 }
 
-class LogSpecificPackageActivityCommandStrategy : LogCommandStrategy {
+internal class LogSpecificPackageActivityCommandStrategy : LogCommandStrategy {
 
-    override fun canHandle(packageName: String, commandConfig: LogCommandConfig): Boolean =
-        !commandConfig.logSpecificPackageActivity.isNullOrEmpty()
+    override fun canHandle(commandConfig: LogCommandConfig): Boolean = commandConfig.logSpecificPackageActivity != null
 
-    override fun run(packageName: String, commandConfig: LogCommandConfig) {
-        val activityListString = getActivityListStringFromTopToBottom()
-        log(("""echo '$activityListString' | grep ${commandConfig.logSpecificPackageActivity}""").exec())
-    }
+    override fun run(inspection: ActivityInspection, commandConfig: LogCommandConfig): String =
+        inspection.activities(commandConfig.logSpecificPackageActivity)
 
 }
 

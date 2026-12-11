@@ -3,6 +3,7 @@
 package com.ilpanda.rabbit
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.groups.provideDelegate
 import com.github.ajalt.clikt.parameters.options.option
@@ -15,10 +16,14 @@ class NoOpCommand(name: String = "rabbit") : CliktCommand(name = name) {
     }
 }
 
-class AdbCommand(
-    name: String = "adb",
-    override val commandHelp: String = "android adb command"
+class AdbCommand internal constructor(
+    name: String,
+    override val commandHelp: String,
+    private val inspectionRunner: (List<String>) -> InspectionProcessResult
 ) : CliktCommand(name = name) {
+
+    constructor(name: String = "adb", commandHelp: String = "android adb command") :
+        this(name, commandHelp, ::runInspectionProcess)
 
     val logConfig by LogCommandConfig()
 
@@ -66,11 +71,12 @@ class AdbCommand(
     )
 
     override fun run() {
-        val res = getCurrentPackageAndActivityName()
-
-        val packageName = res.split("/")[0].trimEnd('}')
-
-        execute(packageName, logConfig)
+        try {
+            execute(ActivityInspection(inspectionRunner), logConfig)
+        } catch (e: InspectionException) {
+            echo(e.message, err = true)
+            throw ProgramResult(1)
+        }
 
         execute(appConfig)
 
@@ -107,15 +113,15 @@ class AdbCommand(
         """adb shell am start -a $action""".exec()
     }
 
-    private fun execute(packageName: String, config: LogCommandConfig) {
+    private fun execute(inspection: ActivityInspection, config: LogCommandConfig) {
         listOf(
             LogCurrentActivityCommandStrategy(),
             LogAllActivityCommandStrategy(),
             LogAllFragmentCommandStrategy(),
             LogSpecificPackageActivityCommandStrategy(),
         ).forEach {
-            if (it.canHandle(packageName, config)) {
-                it.run(packageName, config)
+            if (it.canHandle(config)) {
+                echo(it.run(inspection, config))
             }
         }
     }

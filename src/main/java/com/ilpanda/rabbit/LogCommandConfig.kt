@@ -23,7 +23,7 @@ class LogCommandConfig : OptionGroup(
     val logAllFragment by option(
         "--fragment",
         "-f",
-        help = "print specific package fragments"
+        help = "print Fragment hierarchies for all alive Activities of the foreground app"
     ).flag(default = false)
 
     val logSpecificPackageActivity by option(
